@@ -17,6 +17,7 @@ import (
 	"motty/internal/datadir"
 	"motty/internal/diag"
 	"motty/internal/selfupdate"
+	"motty/internal/tmuxwrap"
 	"motty/internal/vault"
 	"motty/internal/workbench"
 )
@@ -67,6 +68,9 @@ func main() {
 	}
 	if len(os.Args) > 1 && os.Args[1] == "mcp-serve" {
 		os.Exit(runMCPServe(os.Args[2:]))
+	}
+	if len(os.Args) > 1 && os.Args[1] == tmuxwrap.BridgeCommand {
+		os.Exit(tmuxwrap.RunBridge(os.Args[2:]))
 	}
 	if len(os.Args) > 1 && os.Args[1] == selfupdate.Command {
 		os.Exit(runApplyUpdate(os.Args[2:]))
@@ -606,6 +610,9 @@ func openWorkbenchWindow(application *app.Application, status *tray, hub *workbe
 			return input
 		}
 		if input := state.TerminalWordInput(context); input != nil {
+			return input
+		}
+		if input := state.LocalTmuxInput(context); input != nil {
 			return input
 		}
 		// The assistant's message box is multi-line and takes Enter itself.

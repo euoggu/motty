@@ -151,6 +151,7 @@ var ChineseMessages = Messages{
 		LocalPath: "本地路径", RemotePath: "远程路径", SourcePath: "来源路径", TargetPath: "目标路径", QueuedAt: "入队时间", StartedAt: "开始时间", FinishedAt: "结束时间", Error: "失败原因",
 	},
 	LocalProxy: chineseLocalProxy,
+	LocalTmux:  chineseLocalTmux,
 	CodeEditor: chineseCodeEditor,
 
 	NavHosts:                  "主机",

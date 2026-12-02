@@ -116,6 +116,13 @@ type savedState struct {
 	TerminalCursorThickness   string       `json:"terminal_cursor_thickness,omitempty"`
 	TerminalCopyOnSelect      bool         `json:"terminal_copy_on_select,omitempty"`
 	TerminalWordSeparators    string       `json:"terminal_word_separators,omitempty"`
+	LocalTmuxEnabled          bool         `json:"local_tmux_enabled,omitempty"`
+	LocalTmuxScope            string       `json:"local_tmux_scope,omitempty"`
+	LocalTmuxShowStatus       bool         `json:"local_tmux_show_status,omitempty"`
+	LocalTmuxMouseOff         bool         `json:"local_tmux_mouse_off,omitempty"`
+	LocalTmuxKeepLocal        bool         `json:"local_tmux_keep_local,omitempty"`
+	LocalTmuxPrefix           string       `json:"local_tmux_prefix,omitempty"`
+	LocalTmuxPath             string       `json:"local_tmux_path,omitempty"`
 	TerminalRightClickPaste   bool         `json:"terminal_right_click_paste,omitempty"`
 	TabTitleMode              tabTitleMode `json:"tab_title_mode,omitempty"`
 	TerminalTabTitle          bool         `json:"terminal_tab_title,omitempty"`
@@ -669,6 +676,13 @@ func (state *State) snapshot() savedState {
 		TerminalCursorThickness:    state.terminalCursorThickness.String(),
 		TerminalCopyOnSelect:       state.terminalCopyOnSelect,
 		TerminalWordSeparators:     state.terminalWordSeparators,
+		LocalTmuxEnabled:           state.localTmux.enabled,
+		LocalTmuxScope:             savedLocalTmuxScope(state.localTmux.scope),
+		LocalTmuxShowStatus:        state.localTmux.showStatus,
+		LocalTmuxMouseOff:          state.localTmux.mouseOff,
+		LocalTmuxKeepLocal:         state.localTmux.keepLocal,
+		LocalTmuxPrefix:            state.localTmux.prefix,
+		LocalTmuxPath:              state.localTmux.path,
 		TerminalRightClickPaste:    state.terminalRightClickPaste,
 		TabTitleMode:               state.tabTitleMode,
 		TerminalShowLatency:        state.terminalShowLatency,
@@ -1212,6 +1226,19 @@ func (state *State) restoreLocal(saved savedState) {
 	state.restoreSFTPLocalFavorites(saved.SFTPLocalBookmarks)
 	state.terminalFindPrefs = saved.TerminalFind.normalized()
 	state.localShell = saved.LocalShell
+	state.localTmux.enabled = saved.LocalTmuxEnabled
+	state.localTmux.scope = localTmuxScopeFromString(saved.LocalTmuxScope)
+	state.localTmux.showStatus = saved.LocalTmuxShowStatus
+	state.localTmux.mouseOff = saved.LocalTmuxMouseOff
+	state.localTmux.keepLocal = saved.LocalTmuxKeepLocal
+	state.localTmux.prefix = strings.TrimSpace(saved.LocalTmuxPrefix)
+	state.localTmux.prefixEditor = *text.NewEditor(state.localTmux.prefix)
+	newTmuxPath := strings.TrimSpace(saved.LocalTmuxPath)
+	if newTmuxPath != state.localTmux.path {
+		state.localTmux.probed = false
+	}
+	state.localTmux.path = newTmuxPath
+	state.localTmux.pathEditor = *text.NewEditor(state.localTmux.path)
 	state.localStartupCommands = cleanLocalStartupCommands(saved.LocalStartupCommands)
 	state.localShellArgs = cleanLocalShellArgs(saved.LocalShellArgs)
 	state.hiddenShells = cleanShellPaths(saved.HiddenShells)

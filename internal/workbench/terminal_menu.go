@@ -23,12 +23,14 @@ var terminalMenuHits = tree.Feature("terminal-menu")
 
 // Two more rows of the menu, outside the range the window's other menus use.
 var (
-	hitTerminalMenuFolder  = tree.ID(terminalMenuHits, "terminal-menu-folder")
-	hitTerminalMenuSave    = tree.ID(terminalMenuHits, "terminal-menu-save")
-	hitTerminalMenuLog     = tree.ID(terminalMenuHits, "terminal-menu-log")
-	hitTerminalMenuSearch  = tree.ID(terminalMenuHits, "terminal-menu-search")
-	hitTerminalMenuHistory = tree.ID(terminalMenuHits, "terminal-menu-history")
-	hitTerminalMenuRename  = tree.ID(terminalMenuHits, "terminal-menu-rename")
+	hitTerminalMenuFolder          = tree.ID(terminalMenuHits, "terminal-menu-folder")
+	hitTerminalMenuSave            = tree.ID(terminalMenuHits, "terminal-menu-save")
+	hitTerminalMenuLog             = tree.ID(terminalMenuHits, "terminal-menu-log")
+	hitTerminalMenuSearch          = tree.ID(terminalMenuHits, "terminal-menu-search")
+	hitTerminalMenuHistory         = tree.ID(terminalMenuHits, "terminal-menu-history")
+	hitTerminalMenuRename          = tree.ID(terminalMenuHits, "terminal-menu-rename")
+	hitTerminalMenuCopyTmuxSession = tree.ID(terminalMenuHits, "terminal-menu-copy-tmux-session")
+	hitTerminalMenuCopyTmuxAttach  = tree.ID(terminalMenuHits, "terminal-menu-copy-tmux-attach")
 )
 
 // maxMenuActions bounds what the menu offers for the text under the pointer.
@@ -375,6 +377,11 @@ func (state *State) declareTerminalMenu(c ui.C) {
 	if state.remoteToolsOffered(session) {
 		rows.add(components.ContextMenuItem{ID: hitTerminalMenuTools, Label: messages.Tools.RemoteMenu, Icon: icon(iconProcess)})
 	}
+	if session.tmuxSessionName() != "" {
+		rows.separate()
+		rows.add(components.ContextMenuItem{ID: hitTerminalMenuCopyTmuxSession, Label: messages.LocalTmux.MenuCopySession, Icon: icon(iconTerminal)})
+		rows.add(components.ContextMenuItem{ID: hitTerminalMenuCopyTmuxAttach, Label: messages.LocalTmux.MenuCopyAttach, Icon: icon(iconCopy)})
+	}
 	reconnect, restart, disconnect := state.canReconnect(session), state.canReconnectLive(session), state.canDisconnect(session)
 	if reconnect || restart || disconnect {
 		rows.separate()
@@ -445,6 +452,10 @@ func (state *State) chooseTerminalMenu(id gfx.ID) {
 		state.saveTerminalOutput(session)
 	case hitTerminalMenuLog:
 		state.toggleTerminalOutputLog(session)
+	case hitTerminalMenuCopyTmuxSession:
+		state.copyTmuxSessionName(session)
+	case hitTerminalMenuCopyTmuxAttach:
+		state.copyTmuxAttachCommand(session)
 	case hitTerminalMenuSearch:
 		state.searchSelection(session)
 	case hitTerminalMenuHistory:

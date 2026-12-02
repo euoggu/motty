@@ -32,6 +32,7 @@ RACE_PACKAGES = \
 	./internal/sshconn \
 	./internal/telnet \
 	./internal/term \
+	./internal/tmuxwrap \
 	./internal/vault \
 	./internal/webdav \
 	./internal/workbench \

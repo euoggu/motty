@@ -151,6 +151,7 @@ var EnglishMessages = Messages{
 		LocalPath: "Local path", RemotePath: "Remote path", SourcePath: "Source path", TargetPath: "Target path", QueuedAt: "Queued at", StartedAt: "Started at", FinishedAt: "Finished at", Error: "Error",
 	},
 	LocalProxy: englishLocalProxy,
+	LocalTmux:  englishLocalTmux,
 	CodeEditor: englishCodeEditor,
 
 	NavHosts:                  "Hosts",

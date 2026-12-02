@@ -99,6 +99,7 @@ type hostEditor struct {
 	idleInputCustom text.Editor
 	// The three lists the probe's selects open, and the interval field.
 	idleKeepAliveOpen, idleUnitOpen, idleInputOpen bool
+	localTmux                                      localTmuxHostMode
 	remoteLogPaths                                 []remoteLogPath
 	// forwardX11 is the host's "Forward X11" switch.
 	forwardX11 bool
@@ -455,6 +456,7 @@ func (editor *hostEditor) load(host Host) {
 	editor.loginCommand.Insert(host.LoginCommand)
 	editor.loginFailurePolicy = host.LoginCommandPolicy
 	editor.loadIdleKeepAlive(host)
+	editor.localTmux = host.LocalTmux
 	editor.remoteLogPaths = host.RemoteLogPaths
 	editor.otp, editor.otpSaved, editor.otpRemove = text.Editor{}, false, false
 	editor.loginPassword, editor.loginPasswordSaved = text.Editor{}, false
@@ -472,7 +474,7 @@ func (editor *hostEditor) load(host Host) {
 	editor.proxyPassword = ""
 	editor.transfer = host.Transfer
 	editor.advancedOpen = host.isSSH() && (host.Algo != nil || host.ForwardX11 || host.AgentForward || host.interactiveOnly() || host.NoHistory || host.IdentitiesOnly || host.LoginCommand != "" || host.LoginCommandPolicy != loginFailureStop)
-	if idleKeepAliveProtocol(host.Protocol) && (host.IdleKeepAlive > 0 || host.IdleInput != idleInputProtocolDefault) {
+	if idleKeepAliveProtocol(host.Protocol) && (host.IdleKeepAlive > 0 || host.IdleInput != idleInputProtocolDefault || host.LocalTmux != localTmuxHostFollow) {
 		editor.advancedOpen = true
 	}
 	if host.Algo != nil {
@@ -635,6 +637,7 @@ func (editor *hostEditor) host(id uint32) Host {
 		if host.IdleInput == idleInputCustom {
 			host.IdleInputCustom = editor.value(fieldIdleInputCustom)
 		}
+		host.LocalTmux = editor.localTmux
 	}
 	// Only a host that signs in with a password has one to take from a saved one.
 	if editor.protocol == protocolVNC || editor.protocol == protocolRDP ||
@@ -669,6 +672,7 @@ func (editor *hostEditor) reset() {
 	editor.loginCommand = text.Editor{}
 	editor.loginFailurePolicy = loginFailureStop
 	editor.resetIdleKeepAlive()
+	editor.localTmux = localTmuxHostFollow
 	editor.remoteLogPaths = nil
 	editor.otp, editor.otpSaved, editor.otpRemove = text.Editor{}, false, false
 	editor.loginPassword, editor.loginPasswordSaved = text.Editor{}, false

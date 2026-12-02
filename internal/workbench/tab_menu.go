@@ -13,25 +13,27 @@ var tabMenuHits = tree.Feature("tab-menu")
 
 // The tab menu's hit identities: a block of their own, beside the terminal menu's.
 var (
-	hitTabMenuDismiss       = tree.ID(tabMenuHits, "tab-menu-dismiss")
-	hitTabMenuClose         = tree.ID(tabMenuHits, "tab-menu-close")
-	hitTabMenuCloseOthers   = tree.ID(tabMenuHits, "tab-menu-close-others")
-	hitTabMenuCloseRight    = tree.ID(tabMenuHits, "tab-menu-close-right")
-	hitTabMenuDuplicate     = tree.ID(tabMenuHits, "tab-menu-duplicate")
-	hitTabMenuBrowserOpen   = tree.ID(tabMenuHits, "tab-menu-open-ssh-browser")
-	hitTabMenuBrowserClose  = tree.ID(tabMenuHits, "tab-menu-close-ssh-browser")
-	hitTabMenuEditHost      = tree.ID(tabMenuHits, "tab-menu-edit-host")
-	hitTabMenuNewWindow     = tree.ID(tabMenuHits, "tab-menu-new-window")
-	hitTabMenuCopyHost      = tree.ID(tabMenuHits, "tab-menu-copy-host")
-	hitTabMenuCopyAddress   = tree.ID(tabMenuHits, "tab-menu-copy-address")
-	hitTabMenuCopyName      = tree.ID(tabMenuHits, "tab-menu-copy-name")
-	hitTabMenuCopyInfo      = tree.ID(tabMenuHits, "tab-menu-copy-info")
-	hitTabMenuReconnect     = tree.ID(tabMenuHits, "tab-menu-reconnect")
-	hitTabMenuRestart       = tree.ID(tabMenuHits, "tab-menu-restart")
-	hitTabMenuDisconnect    = tree.ID(tabMenuHits, "tab-menu-disconnect")
-	hitTabMenuRename        = tree.ID(tabMenuHits, "tab-menu-rename")
-	hitTabMenuLock          = tree.ID(tabMenuHits, "tab-menu-lock")
-	hitTabMenuSaveWorkspace = tree.ID(tabMenuHits, "tab-menu-save-workspace")
+	hitTabMenuDismiss         = tree.ID(tabMenuHits, "tab-menu-dismiss")
+	hitTabMenuClose           = tree.ID(tabMenuHits, "tab-menu-close")
+	hitTabMenuCloseOthers     = tree.ID(tabMenuHits, "tab-menu-close-others")
+	hitTabMenuCloseRight      = tree.ID(tabMenuHits, "tab-menu-close-right")
+	hitTabMenuDuplicate       = tree.ID(tabMenuHits, "tab-menu-duplicate")
+	hitTabMenuBrowserOpen     = tree.ID(tabMenuHits, "tab-menu-open-ssh-browser")
+	hitTabMenuBrowserClose    = tree.ID(tabMenuHits, "tab-menu-close-ssh-browser")
+	hitTabMenuEditHost        = tree.ID(tabMenuHits, "tab-menu-edit-host")
+	hitTabMenuNewWindow       = tree.ID(tabMenuHits, "tab-menu-new-window")
+	hitTabMenuCopyHost        = tree.ID(tabMenuHits, "tab-menu-copy-host")
+	hitTabMenuCopyAddress     = tree.ID(tabMenuHits, "tab-menu-copy-address")
+	hitTabMenuCopyName        = tree.ID(tabMenuHits, "tab-menu-copy-name")
+	hitTabMenuCopyInfo        = tree.ID(tabMenuHits, "tab-menu-copy-info")
+	hitTabMenuCopyTmuxSession = tree.ID(tabMenuHits, "tab-menu-copy-tmux-session")
+	hitTabMenuCopyTmuxAttach  = tree.ID(tabMenuHits, "tab-menu-copy-tmux-attach")
+	hitTabMenuReconnect       = tree.ID(tabMenuHits, "tab-menu-reconnect")
+	hitTabMenuRestart         = tree.ID(tabMenuHits, "tab-menu-restart")
+	hitTabMenuDisconnect      = tree.ID(tabMenuHits, "tab-menu-disconnect")
+	hitTabMenuRename          = tree.ID(tabMenuHits, "tab-menu-rename")
+	hitTabMenuLock            = tree.ID(tabMenuHits, "tab-menu-lock")
+	hitTabMenuSaveWorkspace   = tree.ID(tabMenuHits, "tab-menu-save-workspace")
 )
 
 // The desktop rows of the menu, below the tab's own: the controls a desktop
@@ -164,6 +166,10 @@ func (state *State) declareTabMenu(c ui.C) {
 	if hasSession && state.hostSupportsPasswordCopy(copyHost) {
 		rows.add(components.ContextMenuItem{ID: hitTabMenuCopyInfo, Label: messages.CopyConnectionInfoWithPassword, Icon: icon(iconKey)})
 	}
+	if hasSession && session.tmuxSessionName() != "" {
+		rows.add(components.ContextMenuItem{ID: hitTabMenuCopyTmuxSession, Label: messages.LocalTmux.MenuCopySession, Icon: icon(iconTerminal)})
+		rows.add(components.ContextMenuItem{ID: hitTabMenuCopyTmuxAttach, Label: messages.LocalTmux.MenuCopyAttach, Icon: icon(iconCopy)})
+	}
 	if hasSession && session.canOpenSSHBrowser() {
 		if session.browser != nil && session.browser.Running() {
 			rows.add(components.ContextMenuItem{ID: hitTabMenuBrowserClose, Label: messages.MenuCloseSSHBrowser, Icon: icon(iconGlobe)})
@@ -261,6 +267,14 @@ func (state *State) chooseTabMenu(id gfx.ID) {
 	case hitTabMenuCopyAddress:
 		if session, ok := state.tabMenuSessionFor(workspace); ok {
 			state.copyConnectionText(connectionAddressAndPort(session.host))
+		}
+	case hitTabMenuCopyTmuxSession:
+		if session, ok := state.tabMenuSessionFor(workspace); ok {
+			state.copyTmuxSessionName(session)
+		}
+	case hitTabMenuCopyTmuxAttach:
+		if session, ok := state.tabMenuSessionFor(workspace); ok {
+			state.copyTmuxAttachCommand(session)
 		}
 	case hitTabMenuCopyName:
 		if session, ok := state.tabMenuSessionFor(workspace); ok {

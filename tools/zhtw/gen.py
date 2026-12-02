@@ -24,6 +24,7 @@ SIDE_CATALOGS = [
     "dashboard.go",
     "hosts_panel.go",
     "local_proxy.go",
+    "local_tmux.go",
     "monitor.go",
     "mux.go",
     "remote_logs.go",

@@ -1167,6 +1167,16 @@ func (state *State) declareWorkspaceTab(c ui.C, workspace layoutcore.WorkspaceIn
 	if !editing {
 		// A tooltip must not cover the field the name is being typed in.
 		tabOptions.Hint = state.workspaceTabHint(workspace, label)
+		if session := state.tabSession(workspace); session != nil {
+			if tmuxName := session.tmuxSessionName(); tmuxName != "" {
+				tmuxHint := state.tmuxTooltip(tmuxName)
+				if tabOptions.Hint != "" {
+					tabOptions.Hint += "\n" + tmuxHint
+				} else {
+					tabOptions.Hint = tmuxHint
+				}
+			}
+		}
 	}
 	if editing {
 		// The tab under the field is not a second focusable control: the field
@@ -3531,6 +3541,7 @@ func (state *State) declareHostFormBody(c ui.C, title string) {
 										state.declareWSLAdvanced(c, rowHeight)
 										return
 									}
+									state.declareHostLocalTmuxRow(c)
 									state.declareHostIdleKeepAliveRows(c)
 								})
 							}

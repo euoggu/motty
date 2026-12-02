@@ -1016,6 +1016,7 @@ type State struct {
 	terminalCopyOnSelect, terminalRightClickPaste bool
 	terminalWordSeparators                        string
 	terminalWordEditor                            text.Editor
+	localTmux                                     localTmuxState
 	// hiddenHostTags are the keys of the built-in tag suggestions deleted in
 	// Settings, and customHostTags the tags added there, which are suggested
 	// whether or not a host has them; see host_tag_settings.go.
@@ -1731,6 +1732,12 @@ func (state *State) EditorFor(hit gfx.ID) *text.Editor {
 		}
 		if hit == hitSettingsWordSeparators && state.activeSection == sectionSettings && state.settingsCategory == settingsTerminal {
 			return &state.terminalWordEditor
+		}
+		if hit == hitSettingsLocalTmuxPrefix && state.activeSection == sectionSettings && state.settingsCategory == settingsTerminal && localTmuxSettingVisible() {
+			return &state.localTmux.prefixEditor
+		}
+		if hit == hitSettingsLocalTmuxPath && state.activeSection == sectionSettings && state.settingsCategory == settingsTerminal && localTmuxSettingVisible() {
+			return &state.localTmux.pathEditor
 		}
 		if hit == hitSchemeSearch && state.activeSection == sectionSettings && state.settingsCategory == settingsTerminal && state.schemeBrowserOpen {
 			return &state.schemeFilter

@@ -107,6 +107,9 @@ type Host struct {
 	IdleKeepAlive   time.Duration
 	IdleInput       idleInputMode
 	IdleInputCustom string
+	// LocalTmux overrides the macOS local tmux wrapper policy for this host:
+	// follow global (default), always wrap, or never wrap.
+	LocalTmux localTmuxHostMode
 	// tunnel marks the ephemeral host of a .xsh bastion tunnel opened on this
 	// computer. It is never saved, so only that launch gets the relaxed policy.
 	tunnel bool
@@ -203,6 +206,7 @@ type reuseHostPolicy struct {
 	legacyTLS        bool
 	interactiveOnly  bool
 	deviceConsole    bool
+	localTmux        localTmuxHostMode
 	colorDepth       int
 	desktopEncoding  desktop.Encoding
 	effects          desktop.Effects
@@ -215,7 +219,7 @@ func reusePolicyFor(host Host) reuseHostPolicy {
 	policy := reuseHostPolicy{line: host.Line, backspace: host.Backspace, encoding: host.Encoding, user: host.User,
 		localShell: host.localShell, viaSSH: host.ViaSSH, clipboard: host.Clipboard,
 		console: host.Console, noAudio: host.NoAudio, microphone: host.Microphone, allMonitors: host.AllMonitors, standardSecurity: host.StandardSecurity,
-		tlsOnly: host.TLSOnly, legacyTLS: host.LegacyTLS, interactiveOnly: host.InteractiveOnly, deviceConsole: host.DeviceConsole,
+		tlsOnly: host.TLSOnly, legacyTLS: host.LegacyTLS, interactiveOnly: host.InteractiveOnly, deviceConsole: host.DeviceConsole, localTmux: host.LocalTmux,
 		colorDepth: host.ColorDepth, desktopEncoding: host.PreferredEncoding, effects: host.desktopEffects(),
 		desktopWidth: host.DesktopWidth, desktopHeight: host.DesktopHeight, desktopScale: host.DesktopScale}
 	if host.isWSL() {

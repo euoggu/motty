@@ -239,6 +239,17 @@ func (state *State) eachSettingsEntry(add func(settingsEntry)) {
 		row(settingsTerminal, m.SettingsLocalShell, m.SettingsLocalShellDescription)
 		row(settingsTerminal, m.SettingsLocalStartupCommands, m.SettingsLocalStartupDescription)
 	}
+	if localTmuxSettingVisible() {
+		lt := m.LocalTmux
+		group(settingsTerminal, lt.Group, lt.Group, lt.EnableDescription)
+		rowSearch(settingsTerminal, lt.EnableRow, lt.EnableDescription, "tmux session wrap terminal AI 本地 包装 会话")
+		rowSearch(settingsTerminal, lt.ScopeRow, lt.ScopeDescription, "tmux ssh local remote scope 范围")
+		rowSearch(settingsTerminal, lt.HideStatusRow, lt.HideStatusDescription, "tmux status bar 状态栏")
+		rowSearch(settingsTerminal, lt.MouseRow, lt.MouseDescription, "tmux mouse scroll 鼠标 滚动")
+		rowSearch(settingsTerminal, lt.KeepLocalRow, lt.KeepLocalDescription, "tmux detach keep close 保留 分离")
+		rowSearch(settingsTerminal, lt.PrefixRow, lt.PrefixDescription, "tmux prefix name 前缀 会话名")
+		rowSearch(settingsTerminal, lt.PathRow, lt.PathDescription, "tmux binary path homebrew 路径")
+	}
 	group(settingsTerminal, tools.SchemeGroup, tools.SchemeGroup, tools.SchemeDescription)
 	group(settingsTerminal, tools.HighlightGroup, tools.HighlightGroup, "")
 	row(settingsTerminal, tools.HighlightEnabled, tools.HighlightEnabledDescription)

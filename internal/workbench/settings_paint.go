@@ -42,11 +42,13 @@ func settingsPageMargin(areaWidth float32) float32 {
 type settingsControlKind uint8
 
 const (
-	controlHit            settingsControlKind = iota // the slot is a pointer target
-	controlWordSeparators                            // the terminal's word-selection separators
-	controlSwatches                                  // a strip of round color dots
-	controlLabel                                     // the words of a row, which label the control beside them
-	controlLogo                                      // the product wordmark in a slot
+	controlHit             settingsControlKind = iota // the slot is a pointer target
+	controlWordSeparators                             // the terminal's word-selection separators
+	controlLocalTmuxPrefix                            // the macOS local tmux session name prefix
+	controlLocalTmuxPath                              // the macOS local tmux binary path
+	controlSwatches                                   // a strip of round color dots
+	controlLabel                                      // the words of a row, which label the control beside them
+	controlLogo                                       // the product wordmark in a slot
 )
 
 // settingsControl is one control of the page, recorded while the page is
@@ -287,6 +289,10 @@ func (state *State) paintSettingsControls(canvas *gfx.Canvas) {
 			canvas.HitLabel(control.id, rect, control.label, control.disabled)
 		case controlWordSeparators:
 			state.paintWordSeparatorsInput(canvas, rect)
+		case controlLocalTmuxPrefix:
+			state.paintLocalTmuxPrefixInput(canvas, rect)
+		case controlLocalTmuxPath:
+			state.paintLocalTmuxPathInput(canvas, rect)
 		case controlSwatches:
 			// The dots are the drawing: a strip of circles a pitch apart.
 			for slot, color := range state.settings.colors[control.first : control.first+control.count] {
@@ -537,6 +543,7 @@ func (state *State) paintTerminalSettings(page *settingsPage) {
 			state.paintLocalStartSetting(page)
 			state.paintLocalShellSetting(page)
 		})
+		state.paintLocalTmuxSettings(page)
 		state.paintSchemeSettings(page)
 		state.paintHighlightSettings(page)
 		state.paintAutofillSettings(page)

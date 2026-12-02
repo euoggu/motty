@@ -78,6 +78,8 @@ type Messages struct {
 	Transfers      TransferCenterMessages
 	// LocalProxy holds the compact SSH reverse-proxy panel.
 	LocalProxy LocalProxyMessages
+	// LocalTmux holds the macOS local tmux wrapper settings and menu labels.
+	LocalTmux LocalTmuxMessages
 	// CodeEditor holds the code editor of the file window: find, replace and the
 	// status line.
 	CodeEditor CodeEditorMessages

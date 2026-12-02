@@ -844,7 +844,7 @@ func (state *State) advancedSectionHeight() float32 {
 	if state.editor.protocol == protocolWSL {
 		return advancedHeaderHeight + 2*hostFormRowHeight + 64
 	}
-	return advancedHeaderHeight + state.sshAdvancedRowsHeight() + state.idleAdvancedRowsHeight()
+	return advancedHeaderHeight + state.sshAdvancedRowsHeight() + state.localTmuxHostRowHeight() + state.idleAdvancedRowsHeight()
 }
 
 // hostDialogExtra is the height the protocol-specific rows add to the host dialog.
@@ -1010,6 +1010,7 @@ func (state *State) declareHostAlgoRows(c ui.C) {
 		}
 		heading(m.AdvancedAgents)
 		_, b.agentHelp = state.declareDialogCheckHelp(c, hitDialogAgentAccess, m.AgentAccess, editor.agentAccess, 4, 0)
+		state.declareHostLocalTmuxRow(c)
 		state.declareHostIdleKeepAliveRows(c)
 	})
 }

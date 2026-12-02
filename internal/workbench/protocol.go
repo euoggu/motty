@@ -225,6 +225,7 @@ type savedTransport struct {
 	IdleKeepAliveSeconds int             `json:"idle_keepalive_seconds,omitempty"`
 	IdleInput            string          `json:"idle_keepalive_input,omitempty"`
 	IdleInputCustom      string          `json:"idle_keepalive_custom,omitempty"`
+	LocalTmux            string          `json:"local_tmux,omitempty"`
 	RemoteLogPaths       []remoteLogPath `json:"remote_log_paths,omitempty"`
 	// Transfer is "sftp" or "scp" for an SSH host whose file panel does not
 	// choose by itself.
@@ -283,6 +284,7 @@ func (host Host) transport() savedTransport {
 	if host.IdleInput == idleInputCustom {
 		transport.IdleInputCustom = host.IdleInputCustom
 	}
+	transport.LocalTmux = host.LocalTmux.saved()
 	switch host.Protocol {
 	case protocolTelnet:
 		transport.Protocol = "telnet"
@@ -372,6 +374,7 @@ func (host *Host) applyTransport(transport savedTransport) bool {
 	host.Encoding = encoding
 	host.Terminal = terminalSSH
 	host.applyIdleKeepAlive(transport)
+	host.LocalTmux = localTmuxHostModeFromString(transport.LocalTmux)
 	switch transport.Protocol {
 	case "", "ssh":
 		host.Protocol = protocolSSH

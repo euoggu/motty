@@ -1130,9 +1130,10 @@ func (t *terminal) recordingNow() time.Duration {
 
 // shellResult is the outcome of a shell opened away from the window's thread.
 type shellResult struct {
-	shell Shell
-	err   error
-	size  termsize.Size // the PTY size requested before opening began
+	shell       Shell
+	err         error
+	size        termsize.Size // the PTY size requested before opening began
+	tmuxWarning error
 }
 
 // openShell starts the remote shell once the connection is up. Over SSH that
@@ -1174,10 +1175,16 @@ func (state *State) openShell(session *Session) {
 	if session.host.Encoding != "" && session.host.Encoding != charset.UTF8 {
 		config.SkipUTF8Locale = true
 	}
-	if opener, ok := session.conn.(slowShellOpener); !ok || !opener.opensShellSlowly() {
-		shell, err := session.conn.OpenShell(config)
-		state.shellOpened(session, shell, err)
-		return
+	config, tmuxLaunch := state.prepareLocalTmuxLaunch(session, config, size)
+	if tmuxLaunch.enabled {
+		t.integrated = config.IntegrateShell
+	}
+	if !tmuxLaunch.enabled {
+		if opener, ok := session.conn.(slowShellOpener); !ok || !opener.opensShellSlowly() {
+			shell, err := session.conn.OpenShell(config)
+			state.shellOpened(session, shell, err)
+			return
+		}
 	}
 	result := make(chan shellResult, 1)
 	t.opening = result
@@ -1191,8 +1198,8 @@ func (state *State) openShell(session *Session) {
 	go func() {
 		opened := make(chan shellResult, 1)
 		go func() {
-			shell, err := conn.OpenShell(config)
-			opened <- shellResult{shell: shell, err: err, size: size}
+			shell, err, tmuxWarning := openShellWithTmux(conn, config, tmuxLaunch)
+			opened <- shellResult{shell: shell, err: err, size: size, tmuxWarning: tmuxWarning}
 		}()
 		var outcome shellResult
 		if shared && wait > 0 {
@@ -1242,6 +1249,9 @@ func (state *State) collectShell(session *Session) {
 			}
 		}
 		state.shellOpened(session, result.shell, result.err)
+		if result.err == nil && result.tmuxWarning != nil {
+			t.say(sgrWarn, fmt.Sprintf(state.messages.LocalTmux.FallbackFmt, result.tmuxWarning))
+		}
 	default:
 	}
 }
@@ -1250,6 +1260,10 @@ func (state *State) collectShell(session *Session) {
 // waits as long as a dead connection does, so that is left to its own goroutine.
 func releaseShell(shell Shell) {
 	if _, remote := shell.(*sshconn.Shell); remote {
+		go shell.Close()
+		return
+	}
+	if slow, ok := shell.(interface{ IsSlowClose() bool }); ok && slow.IsSlowClose() {
 		go shell.Close()
 		return
 	}
